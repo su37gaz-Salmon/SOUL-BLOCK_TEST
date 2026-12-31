@@ -348,7 +348,7 @@
       border-radius: 4px; padding: 1px 5px; color: var(--text); font-size: 10px;
     }
 
-    /* Mobile Touch Pad (Expanded to eliminate wasted space) */
+    /* Mobile Touch Pad: Left Move/Drop + Right Parry(top) & Rotate(bottom) */
     .touch-pad {
       display: none;
       width: 100%;
@@ -364,10 +364,10 @@
     }
 
     .act-group {
-      flex: 0 0 96px;
+      flex: 0 0 108px;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .tbtn {
@@ -386,15 +386,15 @@
     .tbtn:active { background: #2c3142; transform: scale(0.95); }
 
     .tbtn-parry {
-      width: 96px;
-      height: 136px;
-      border-radius: 22px;
+      width: 100%;
+      height: 64px;
+      border-radius: 14px;
       background: radial-gradient(circle at 35% 30%, #6e5826, #30250f);
       border: 2px solid var(--gold);
       color: var(--gold);
-      font-size: 15px;
+      font-size: 14px;
       flex-direction: column;
-      gap: 4px;
+      gap: 1px;
     }
     .tbtn-parry.alert {
       border-color: var(--danger);
@@ -404,7 +404,19 @@
     }
     @keyframes pulseParry {
       from { transform: scale(1); box-shadow: 0 0 0 rgba(255,71,71,0.4); }
-      to { transform: scale(1.04); box-shadow: 0 0 22px rgba(255,71,71,0.9); }
+      to { transform: scale(1.04); box-shadow: 0 0 18px rgba(255,71,71,0.9); }
+    }
+
+    .tbtn-rotate {
+      width: 100%;
+      height: 64px;
+      border-radius: 14px;
+      border: 1px solid #4c5878;
+      background: #232a3d;
+      color: #fff;
+      font-size: 22px;
+      flex-direction: column;
+      gap: 0;
     }
 
     /* Modals */
@@ -443,7 +455,7 @@
 
     .disclaimer { font-size: 10px; color: #777b88; text-align: center; line-height: 1.4; padding: 4px 8px; }
 
-    /* ===== Mobile Responsive (Maximized Board & Buttons) ===== */
+    /* ===== Mobile Responsive ===== */
     @media (max-width: 768px) {
       .arena {
         grid-template-columns: 1fr;
@@ -610,16 +622,18 @@
       <div class="touch-pad">
         <div class="dpad-group">
           <button class="tbtn" data-act="left" aria-label="左">◀</button>
-          <button class="tbtn" data-act="rotate" aria-label="回転">↻</button>
+          <button class="tbtn" data-act="drop" aria-label="即落下">⤓</button>
           <button class="tbtn" data-act="right" aria-label="右">▶</button>
           <button class="tbtn" data-act="target" aria-label="標的" style="font-size:14px;">標的</button>
-          <button class="tbtn" data-act="down" aria-label="下">▼</button>
-          <button class="tbtn" data-act="drop" aria-label="即落下">⤓</button>
+          <button class="tbtn" data-act="down" aria-label="下" style="grid-column: span 2;">▼</button>
         </div>
         <div class="act-group">
           <button class="tbtn tbtn-parry" data-act="parry" id="touchParryBtn" aria-label="パリィ">
             <span>盾</span>
-            <span style="font-size:11px;">PARRY</span>
+            <span style="font-size:10px;">PARRY</span>
+          </button>
+          <button class="tbtn tbtn-rotate" data-act="rotate" aria-label="回転">
+            <span>↻</span>
           </button>
         </div>
       </div>
