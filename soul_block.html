@@ -1,0 +1,299 @@
+<!-- ... existing code ... -->
+    /* Mobile Full-Viewport & 3-Zone Layout */
+    @media (max-width: 768px) {
+      body.playing {
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+      }
+      body.playing header {
+        padding: 4px 10px;
+        gap: 4px;
+        flex-wrap: nowrap;
+      }
+      body.playing .brand { font-size: 0.8rem; letter-spacing: 0.08em; }
+      body.playing .brand span.sub { display: none; }
+      body.playing .audio-bar input[type="range"] { display: none; }
+      body.playing .audio-bar { padding: 2px 4px; gap: 3px; }
+      body.playing main {
+        padding: 4px 6px 0;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+      body.playing #gameScreen.active {
+        height: 100%;
+        gap: 4px;
+        overflow: hidden;
+      }
+      body.playing .game-topbar {
+        padding: 3px 8px;
+        font-size: 0.7rem;
+        gap: 6px;
+        flex-wrap: nowrap;
+        overflow: hidden;
+      }
+      body.playing .arena {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+        min-height: 0;
+        padding-bottom: calc(122px + env(safe-area-inset-bottom));
+      }
+      /* Opponents strip on top under HUD */
+      body.playing .opponents-grid {
+        order: -1;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      body.playing .opp-card {
+        padding: 3px 4px;
+        gap: 2px;
+        flex-direction: row;
+        align-items: center;
+      }
+      body.playing .opp-head {
+        flex-direction: column;
+        align-items: flex-start;
+        font-size: 0.6rem;
+        gap: 1px;
+        min-width: 0;
+        flex: 1;
+      }
+      body.playing canvas.opp-canvas {
+        width: 30px;
+        height: 60px;
+        max-width: 30px;
+        flex-shrink: 0;
+      }
+      body.playing .opp-card .gauges { display: none; }
+
+      /* Center Self Zone */
+      body.playing .self-zone {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        padding: 4px 6px;
+        gap: 6px;
+        align-items: center;
+        justify-content: center;
+      }
+      body.playing .side-col {
+        width: 54px;
+        gap: 4px;
+      }
+      body.playing .mini-box { padding: 3px; }
+      body.playing .mini-box-title { font-size: 0.54rem; margin-bottom: 2px; }
+      body.playing .stat-pills { grid-template-columns: 1fr; gap: 2px; font-size: 0.58rem; }
+      body.playing .stat-pill { padding: 1px 3px; }
+      body.playing .board-wrap {
+        flex: 1;
+        min-height: 0;
+        height: 100%;
+        justify-content: center;
+      }
+      body.playing canvas#selfCanvas {
+        max-height: calc(100% - 34px);
+        max-width: 100%;
+        width: auto;
+        height: auto;
+      }
+      body.playing #btnParryPc { display: none; }
+      body.playing footer { display: none; }
+      body.playing .modal { padding: 12px; max-height: 92dvh; overflow-y: auto; }
+      body.playing .bf-row { padding: 6px 8px; gap: 6px; }
+    }
+
+    /* Enhanced Touch Controls */
+    .touch-controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(118px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(12, 14, 20, 0.92) 0%, rgba(7, 8, 11, 0.98) 100%);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 30;
+    }
+    @media (max-width: 768px) {
+      body.playing .touch-controls { display: flex; }
+    }
+    .touch-cluster-left {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 5px;
+      align-items: center;
+      justify-items: center;
+    }
+    .touch-cluster-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .touch-secondary {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .touch-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #272c3a 0%, #161922 100%);
+      border: 1px solid #3c4356;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.7rem;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 #090a0d;
+    }
+    .touch-btn:active {
+      border-color: var(--gold);
+      background: #2f3649;
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #090a0d;
+    }
+    .touch-btn-wide {
+      width: 58px;
+      height: 44px;
+      font-size: 0.64rem;
+      letter-spacing: 0.04em;
+    }
+    .touch-btn.parry-btn {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      flex-direction: column;
+      gap: 2px;
+      background: linear-gradient(180deg, #8a6928 0%, #4d3913 100%);
+      border: 2px solid var(--gold);
+      color: #fff6dc;
+      font-size: 0.66rem;
+      box-shadow: 0 0 14px rgba(200, 162, 86, 0.25), 0 4px 0 #1f1708;
+    }
+    .touch-btn.parry-btn.pulse-alert {
+      background: linear-gradient(180deg, #c93333 0%, #7a1919 100%);
+      border-color: #ff9c9c;
+      animation: parryPulse 0.45s infinite alternate;
+    }
+    @keyframes parryPulse {
+      from { box-shadow: 0 0 10px rgba(239, 68, 68, 0.55), 0 4px 0 #3b0b0b; transform: scale(1); }
+      to { box-shadow: 0 0 26px rgba(239, 68, 68, 0.95), 0 4px 0 #3b0b0b; transform: scale(1.06); }
+    }
+<!-- ... existing code ... -->
+  <!-- Touch Controls (mobile) -->
+  <div class="touch-controls">
+    <div class="touch-cluster-left">
+      <button class="touch-btn" data-act="rotate" style="grid-column:2; grid-row:1;" aria-label="回転">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      </button>
+      <button class="touch-btn" data-act="left" style="grid-column:1; grid-row:2;" aria-label="左">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="touch-btn" data-act="down" style="grid-column:2; grid-row:2;" aria-label="下">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <button class="touch-btn" data-act="right" style="grid-column:3; grid-row:2;" aria-label="右">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <div class="touch-cluster-right">
+      <div class="touch-secondary">
+        <button class="touch-btn touch-btn-wide" data-act="hold">HOLD</button>
+        <button class="touch-btn touch-btn-wide" data-act="drop">DROP</button>
+      </div>
+      <button id="touchParryBtn" class="touch-btn parry-btn" data-act="parry" aria-label="パリィ">
+        <svg class="icon" viewBox="0 0 24 24" style="width:24px;height:24px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>パリィ</span>
+      </button>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+    const zone = $('selfZone');
+    zone.classList.toggle('spirit-mode', p.isSpirit);
+    zone.classList.toggle('incoming-alert', p.incoming.length > 0);
+    const tpBtn = $('touchParryBtn');
+    if (tpBtn) tpBtn.classList.toggle('pulse-alert', p.incoming.length > 0 && !p.isSpirit);
+
+    // Incoming warning
+<!-- ... existing code ... -->
+  // Touch buttons with hold-to-repeat for movement
+  function execTouchAct(act) {
+    const p = state.players[state.myId];
+    if (!p || state.phase !== 'playing') return;
+    if (act === 'left') movePiece(p, -1, 0);
+    else if (act === 'right') movePiece(p, 1, 0);
+    else if (act === 'down') movePiece(p, 0, 1);
+    else if (act === 'rotate') rotatePiece(p);
+    else if (act === 'drop') hardDrop(p);
+    else if (act === 'hold') holdPiece(p);
+    else if (act === 'parry') triggerParry(p);
+  }
+
+  document.querySelectorAll('.touch-btn').forEach(btn => {
+    const act = btn.dataset.act;
+    const isRepeat = (act === 'left' || act === 'right' || act === 'down');
+    let repTimeout = null;
+    let repInterval = null;
+    const clearRep = () => {
+      if (repTimeout) { clearTimeout(repTimeout); repTimeout = null; }
+      if (repInterval) { clearInterval(repInterval); repInterval = null; }
+    };
+
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      execTouchAct(act);
+      if (isRepeat) {
+        clearRep();
+        repTimeout = setTimeout(() => {
+          repInterval = setInterval(() => execTouchAct(act), 75);
+        }, 180);
+      }
+    });
+    btn.addEventListener('pointerup', clearRep);
+    btn.addEventListener('pointerleave', clearRep);
+    btn.addEventListener('pointercancel', clearRep);
+  });
+
+  // Canvas swipe & tap gestures (mobile convenience)
+  (() => {
+    const cv = $('selfCanvas');
+    let sx = 0, sy = 0, moved = false;
+    cv.addEventListener('touchstart', e => {
+      if (state.phase !== 'playing' || e.touches.length !== 1) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      moved = false;
+    }, { passive: true });
+    cv.addEventListener('touchmove', e => {
+      if (state.phase !== 'playing' || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy)) {
+        execTouchAct(dx > 0 ? 'right' : 'left');
+        sx = e.touches[0].clientX;
+        moved = true;
+      } else if (dy > 44 && Math.abs(dy) > Math.abs(dx)) {
+        execTouchAct('drop');
+        sy = e.touches[0].clientY;
+        moved = true;
+      }
+    }, { passive: true });
+    cv.addEventListener('touchend', () => {
+      if (state.phase === 'playing' && !moved) execTouchAct('rotate');
+    }, { passive: true });
+  })();
+<!-- ... existing code ... -->
