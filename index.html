@@ -43,7 +43,7 @@
       overflow: hidden;
     }
 
-    button, input { font-family: inherit; }
+    button, input, select { font-family: inherit; }
     .hidden { display: none !important; }
 
     /* ===== Screens ===== */
@@ -98,7 +98,7 @@
     .field { flex: 1; display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 11px; color: var(--muted); }
 
-    input[type="text"] {
+    input[type="text"], select {
       width: 100%;
       height: 40px;
       background: var(--panel-2);
@@ -227,29 +227,31 @@
       box-shadow: 0 0 28px rgba(0,0,0,0.75);
       overflow: hidden;
       touch-action: none;
+      transition: border-color 0.25s ease;
     }
-    .board-frame.spirit-mode { border-color: var(--spirit); box-shadow: 0 0 20px rgba(99,164,255,0.45); }
-    .board-frame.parry-flash { border-color: var(--gold); box-shadow: 0 0 32px rgba(212,168,79,0.9); }
-    .board-frame.danger-flash { border-color: var(--danger); box-shadow: 0 0 28px rgba(255,71,71,0.85); }
+    .board-frame.spirit-mode { border-color: var(--spirit); box-shadow: 0 0 20px rgba(99,164,255,0.4); }
+    /* Subtle gold border only on parry success to preserve board visibility */
+    .board-frame.parry-subtle { border-color: var(--gold-dim); }
+    .board-frame.danger-flash { border-color: #a83232; }
 
     #selfCanvas { display: block; }
 
     .incoming-bar {
       position: absolute; left: 0; right: 0; bottom: 0; height: 0%;
-      background: linear-gradient(0deg, rgba(255,71,71,0.55) 0%, rgba(255,71,71,0.12) 100%);
+      background: linear-gradient(0deg, rgba(255,71,71,0.45) 0%, rgba(255,71,71,0.10) 100%);
       pointer-events: none; transition: height 0.08s linear;
     }
 
     .attack-banner {
       position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
       padding: 4px 10px; border-radius: 999px;
-      background: rgba(180, 28, 28, 0.92); border: 1px solid #ff9999;
+      background: rgba(160, 28, 28, 0.90); border: 1px solid #e08282;
       color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap;
-      pointer-events: none; animation: pulseWarn 0.35s infinite alternate;
+      pointer-events: none; animation: pulseWarn 0.4s infinite alternate;
     }
     @keyframes pulseWarn {
-      from { transform: translateX(-50%) scale(1); opacity: 0.9; }
-      to { transform: translateX(-50%) scale(1.06); opacity: 1; }
+      from { transform: translateX(-50%) scale(1); opacity: 0.85; }
+      to { transform: translateX(-50%) scale(1.04); opacity: 1; }
     }
 
     .side-hud {
@@ -292,6 +294,34 @@
       color: var(--muted);
     }
     .mini-stats b { color: var(--gold); }
+
+    /* Quiet Parry Feedback Box under stats */
+    .parry-feedback {
+      min-height: 28px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      background: rgba(212, 168, 79, 0.08);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      text-align: center;
+      padding: 2px 4px;
+    }
+    .parry-feedback.show {
+      opacity: 1;
+      border-color: var(--gold-dim);
+    }
+    .parry-feedback.miss {
+      color: #c96a6a;
+      background: rgba(196, 60, 60, 0.10);
+      border-color: #6b2b2b;
+    }
 
     /* Opponents Panel */
     .opponents-zone {
@@ -348,7 +378,7 @@
       border-radius: 4px; padding: 1px 5px; color: var(--text); font-size: 10px;
     }
 
-    /* Mobile Touch Pad: 1.5x Taller Buttons (64px -> 96px) */
+    /* Mobile Touch Pad: 96px height buttons */
     .touch-pad {
       display: none;
       width: 100%;
@@ -404,7 +434,7 @@
     }
     @keyframes pulseParry {
       from { transform: scale(1); box-shadow: 0 0 0 rgba(255,71,71,0.4); }
-      to { transform: scale(1.04); box-shadow: 0 0 18px rgba(255,71,71,0.9); }
+      to { transform: scale(1.04); box-shadow: 0 0 18px rgba(255,71,71,0.8); }
     }
 
     .tbtn-rotate {
@@ -448,7 +478,7 @@
 
     .toast {
       position: fixed; top: 48px; left: 50%; transform: translateX(-50%);
-      background: rgba(18, 20, 28, 0.94); border: 1px solid var(--gold);
+      background: rgba(18, 20, 28, 0.94); border: 1px solid var(--gold-dim);
       color: var(--gold); padding: 6px 14px; border-radius: 999px;
       font-size: 12px; font-weight: 700; z-index: 40; pointer-events: none;
     }
@@ -529,6 +559,17 @@
       </div>
 
       <div class="row">
+        <div class="field">
+          <label for="cpuDifficultySelect">CPUの強さ（不足分に追加される3体）</label>
+          <select id="cpuDifficultySelect">
+            <option value="easy">弱：亡者（攻撃おだやか・パリィ低）</option>
+            <option value="normal" selected>中：騎士（標準バランス）</option>
+            <option value="hard">強：薪の王（高頻度・高火力・パリィ高）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
         <button id="createRoomBtn" class="btn btn-gold" style="flex:1;">ルームを作成</button>
         <input id="roomCodeInput" type="text" placeholder="ルームコード" maxlength="12" style="width:120px; text-align:center;" />
         <button id="joinRoomBtn" class="btn">参加</button>
@@ -603,6 +644,9 @@
           <div class="hud-box">
             <div class="mini-stats" id="miniStats"></div>
           </div>
+
+          <!-- Quiet parry/critical hit status indicator -->
+          <div id="parryFeedback" class="parry-feedback"></div>
         </aside>
       </div>
 
@@ -687,9 +731,16 @@
       { key: 'end', label: '持久力 (END)', desc: 'パリィ猶予+2F / ST+15' },
       { key: 'str', label: '筋力 (STR)', desc: 'お邪魔火力+0.15倍 / 反撃強化' },
       { key: 'dex', label: '技量 (DEX)', desc: '落下速度低下 / 猶予延長' },
-      { key: 'int', label: '理力 (INT)', desc: 'NEXT予告数+1' }
+      { key: 'int', label: '理力 (INT)', desc: 'NEXT予告数+1 / ゴースト強化' }
     ];
 
+    const CPU_PRESETS = {
+      easy: { label: '亡者', stackInterval: 0.95, atkMin: 9.5, atkMax: 15.0, atkChance: 0.55, atkLines: 1, parryChance: 0.06 },
+      normal: { label: '騎士', stackInterval: 0.70, atkMin: 6.5, atkMax: 11.0, atkChance: 0.70, atkLines: 1, parryChance: 0.22 },
+      hard: { label: '薪の王', stackInterval: 0.45, atkMin: 4.0, atkMax: 7.2, atkChance: 0.85, atkLines: 2, parryChance: 0.45 }
+    };
+
+    /* ===== Web Audio API ===== */
     const AudioSys = {
       ctx: null, seOn: true, bgmOn: true, bgmTimer: null, step: 0,
       init() {
@@ -712,24 +763,43 @@
         osc.connect(gain); gain.connect(this.ctx.destination);
         osc.start(t); osc.stop(t + dur);
       },
-      seMove() { this.tone(240, 0.04, 'square', 0.025); },
-      seRotate() { this.tone(360, 0.06, 'triangle', 0.04, 120); },
-      seDrop() { this.tone(110, 0.09, 'sawtooth', 0.05, -40); },
+      seMove() { this.tone(220, 0.035, 'square', 0.02); },
+      seRotate() { this.tone(320, 0.055, 'triangle', 0.035, 90); },
+      seDrop() { this.tone(100, 0.085, 'sawtooth', 0.045, -35); },
       seClear(n) {
-        const base = 330 + n * 80;
-        this.tone(base, 0.16, 'triangle', 0.08, 180);
-        setTimeout(() => this.tone(base * 1.25, 0.18, 'sine', 0.06), 60);
+        // Subtle, dull low-mid chime suited for dark fantasy
+        const base = 196 + n * 24;
+        this.tone(base, 0.24, 'triangle', 0.055, -18);
+        setTimeout(() => this.tone(base * 1.25, 0.28, 'sine', 0.04, -12), 55);
       },
-      seWarn() { this.tone(680, 0.12, 'sawtooth', 0.05, -180); },
+      seWarn() { this.tone(620, 0.12, 'sawtooth', 0.045, -160); },
       seParry() {
-        this.tone(980, 0.25, 'square', 0.09, 420);
-        this.tone(1480, 0.32, 'triangle', 0.08, -220);
+        // Heavy metallic "Critical Hit / Riposte" sound: sharp high clang + low resonant body
+        if (!this.seOn || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const layers = [
+          { f: 1680, end: 1320, d: 0.22, type: 'square', g: 0.06 },
+          { f: 1120, end: 880,  d: 0.34, type: 'triangle', g: 0.08 },
+          { f: 220,  end: 110,  d: 0.55, type: 'sawtooth', g: 0.075 },
+          { f: 146,  end: 98,   d: 0.65, type: 'sine', g: 0.09 }
+        ];
+        layers.forEach(l => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = l.type;
+          osc.frequency.setValueAtTime(l.f, t);
+          osc.frequency.exponentialRampToValueAtTime(l.end, t + l.d);
+          gain.gain.setValueAtTime(l.g, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + l.d);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + l.d + 0.02);
+        });
       },
-      seHit() { this.tone(95, 0.25, 'sawtooth', 0.1, -55); },
+      seHit() { this.tone(90, 0.25, 'sawtooth', 0.09, -50); },
       seBonfire() {
-        this.tone(261.6, 0.3, 'sine', 0.06);
-        setTimeout(() => this.tone(329.6, 0.3, 'sine', 0.06), 120);
-        setTimeout(() => this.tone(392.0, 0.45, 'sine', 0.06), 240);
+        this.tone(261.6, 0.32, 'sine', 0.05);
+        setTimeout(() => this.tone(329.6, 0.32, 'sine', 0.05), 130);
+        setTimeout(() => this.tone(392.0, 0.45, 'sine', 0.05), 260);
       },
       startBgm() {
         if (this.bgmTimer || !this.bgmOn) return;
@@ -741,20 +811,23 @@
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'triangle'; osc.frequency.setValueAtTime(f, t);
-          gain.gain.setValueAtTime(0.02, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+          gain.gain.setValueAtTime(0.018, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.56);
           osc.connect(gain); gain.connect(this.ctx.destination);
           osc.start(t); osc.stop(t + 0.58);
-        }, 620);
+        }, 640);
       },
       stopBgm() { if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; } }
     };
 
+    /* ===== State & Networking ===== */
     let peer = null, isHost = false, hostConn = null, guestConns = {}, roomId = '';
     let myId = 'p_' + Math.random().toString(36).slice(2, 8);
     let myName = '褪せ人', myColor = COLORS[0], players = {};
     let gameRunning = false, bonfireActive = false, bonfireCount = 0;
-    let bonfireCountdown = 60, bonfireModalTimer = 12, loopRaf = null, lastTime = 0, toastTimer = null;
+    let bonfireCountdown = 60, bonfireModalTimer = 12, loopRaf = null, lastTime = 0;
+    let toastTimer = null, parryFbTimer = null;
+    let clearGlowRows = []; // { row, alpha } for dull amber line-clear fade
 
     const S = {
       board: [], rows: BASE_ROWS, piece: null, queue: [],
@@ -775,6 +848,18 @@
       const t = el('toast'); t.textContent = msg; t.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.add('hidden'), 1800);
+    }
+
+    function showParryFeedback(text, isMiss = false) {
+      const box = el('parryFeedback');
+      if (!box) return;
+      box.textContent = text;
+      box.classList.toggle('miss', isMiss);
+      box.classList.add('show');
+      if (parryFbTimer) clearTimeout(parryFbTimer);
+      parryFbTimer = setTimeout(() => {
+        box.classList.remove('show');
+      }, 1800);
     }
 
     function initColorPicker() {
@@ -919,16 +1004,18 @@
 
     el('startGameBtn').addEventListener('click', () => {
       AudioSys.init();
+      const diff = el('cpuDifficultySelect').value || 'normal';
+      const preset = CPU_PRESETS[diff] || CPU_PRESETS.normal;
       if (Object.keys(players).length === 1) isHost = true;
       if (isHost) {
         let botIdx = 1;
         while (Object.keys(players).length < 4) {
           const bid = 'bot_' + botIdx;
           players[bid] = {
-            id: bid, name: '亡者CPU-' + botIdx, color: COLORS[botIdx % COLORS.length],
-            isBot: true, hp: 100, maxHp: 100, mode: 'alive',
+            id: bid, name: `${preset.label}CPU-${botIdx}`, color: COLORS[botIdx % COLORS.length],
+            isBot: true, cpuDiff: diff, hp: 100, maxHp: 100, mode: 'alive',
             board: createBoard(BASE_ROWS), rows: BASE_ROWS,
-            botTimer: 0, botAtkTimer: 3 + Math.random() * 4
+            botTimer: 0, botAtkTimer: preset.atkMin + Math.random() * (preset.atkMax - preset.atkMin)
           };
           botIdx++;
         }
@@ -936,6 +1023,7 @@
       } else showToast('ホストの開始待ちです');
     });
 
+    /* ===== Tetris Core ===== */
     function createBoard(rows) { return Array.from({ length: rows }, () => Array(COLS).fill(null)); }
     function randomPieceType() { return PIECE_KEYS[Math.floor(Math.random() * PIECE_KEYS.length)]; }
     function refillQueue() { while (S.queue.length < 7) S.queue.push(randomPieceType()); }
@@ -1007,12 +1095,16 @@
 
     function clearLines() {
       let cleared = 0;
+      const hitRows = [];
       for (let r = S.rows - 1; r >= 0; r--) {
         if (S.board[r].every(cell => cell !== null)) {
+          hitRows.push(r);
           S.board.splice(r, 1); S.board.unshift(Array(COLS).fill(null)); cleared++; r++;
         }
       }
       if (cleared > 0) {
+        // Queue dull amber glow for cleared rows
+        hitRows.forEach(row => clearGlowRows.push({ row, alpha: 0.44 }));
         S.linesCleared += cleared; AudioSys.seClear(cleared);
         S.soul += [0, 10, 25, 50, 90][cleared] || 90;
         const strMult = 1 + S.stats.str * 0.15;
@@ -1079,6 +1171,18 @@
       ensureTarget(); if (!S.targetId) return;
       const target = players[S.targetId]; if (!target) return;
       if (target.isBot) {
+        const preset = CPU_PRESETS[target.cpuDiff || 'normal'] || CPU_PRESETS.normal;
+        if (Math.random() < preset.parryChance) {
+          // CPU parries the attack
+          if (S.mode === 'spirit') {
+            S.stunTimer = 8; S.spiritCharge = 0;
+            showParryFeedback('弾かれた', true);
+            AudioSys.seHit();
+          } else {
+            receiveAttack(Math.max(1, Math.round(lines * 1.2)), target.id, false);
+          }
+          return;
+        }
         target.hp = Math.max(0, target.hp - lines * 12);
         if (target.hp <= 0) {
           target.mode = 'out';
@@ -1097,7 +1201,7 @@
 
     function triggerParry() {
       if (!gameRunning || bonfireActive || S.mode !== 'alive' || S.parryFailTimer > 0) return;
-      if (S.stamina < 35) { showToast('スタミナ不足'); return; }
+      if (S.stamina < 35) { showParryFeedback('ST不足', true); return; }
       S.stamina = Math.max(0, S.stamina - 35); S.staminaPause = 0.3;
 
       const winSec = (14 + S.stats.end * 2) / 60;
@@ -1105,20 +1209,25 @@
       if (readyIdx !== -1) {
         const atk = S.incoming.splice(readyIdx, 1)[0];
         const counterLines = Math.max(1, Math.round(atk.lines * (1.5 + S.stats.str * 0.1)));
-        S.soul += 60; S.hitstop = 0.13; AudioSys.seParry(); flashBoard('parry-flash');
-        showToast(`パリィ成功！ ${counterLines}段カウンター！`);
+        S.soul += 60;
+        AudioSys.seParry();
+        flashBoard('parry-subtle');
+        // Quiet status text under stats instead of flashy screen effects
+        showParryFeedback(`致命 / PARRY ×${counterLines}`, false);
         if (atk.isSpirit && atk.fromId) broadcast({ type: 'parry_stun', targetId: atk.fromId });
         sendAttack(counterLines, false);
       } else {
-        S.parryFailTimer = 0.4; S.stamina = Math.max(0, S.stamina - 15); flashBoard('danger-flash');
+        S.parryFailTimer = 0.4;
+        S.stamina = Math.max(0, S.stamina - 15);
+        showParryFeedback('空振り', true);
       }
     }
 
     function flashBoard(cls) {
       const f = el('boardFrame');
-      f.classList.remove('parry-flash', 'danger-flash');
+      f.classList.remove('parry-subtle', 'danger-flash');
       void f.offsetWidth; f.classList.add(cls);
-      setTimeout(() => f.classList.remove(cls), 260);
+      setTimeout(() => f.classList.remove(cls), 280);
     }
 
     function getUpgradeCost() { return S.upgrades < 2 ? 50 : (S.upgrades < 4 ? 80 : 120); }
@@ -1171,6 +1280,7 @@
       lobbyScreen.classList.add('hidden'); gameScreen.classList.remove('hidden');
       el('resultModal').classList.add('hidden');
       S.rows = BASE_ROWS; S.board = createBoard(S.rows); S.queue = [];
+      clearGlowRows = [];
       S.hp = 100; S.maxHp = 100; S.stamina = 100; S.maxStamina = 100;
       S.soul = 0; S.upgrades = 0; S.stats = { vig:0,end:0,str:0,dex:0,int:0 };
       S.mode = 'alive'; S.revived = false; S.incoming = []; S.stunTimer = 0;
@@ -1209,6 +1319,12 @@
       if (S.staminaPause > 0) S.staminaPause -= dt;
       else S.stamina = Math.min(S.maxStamina, S.stamina + 20 * dt);
 
+      // Decay dull line-clear glow
+      for (let i = clearGlowRows.length - 1; i >= 0; i--) {
+        clearGlowRows[i].alpha -= dt * 1.15;
+        if (clearGlowRows[i].alpha <= 0) clearGlowRows.splice(i, 1);
+      }
+
       for (let i = S.incoming.length - 1; i >= 0; i--) {
         const atk = S.incoming[i]; atk.timeLeft -= dt;
         if (atk.timeLeft <= 0) {
@@ -1235,8 +1351,9 @@
     function updateBots(dt) {
       Object.values(players).forEach(p => {
         if (!p.isBot || p.mode !== 'alive') return;
+        const preset = CPU_PRESETS[p.cpuDiff || 'normal'] || CPU_PRESETS.normal;
         p.botTimer += dt; p.botAtkTimer -= dt;
-        if (p.botTimer > 0.7) {
+        if (p.botTimer > preset.stackInterval) {
           p.botTimer = 0;
           const col = Math.floor(Math.random() * COLS);
           for (let r = p.rows - 1; r >= 4; r--) {
@@ -1246,8 +1363,8 @@
           renderOpponents();
         }
         if (p.botAtkTimer <= 0 && S.mode === 'alive') {
-          p.botAtkTimer = 7 + Math.random() * 6;
-          if (Math.random() < 0.65) receiveAttack(1, p.id, false);
+          p.botAtkTimer = preset.atkMin + Math.random() * (preset.atkMax - preset.atkMin);
+          if (Math.random() < preset.atkChance) receiveAttack(preset.atkLines, p.id, false);
         }
       });
     }
@@ -1298,6 +1415,12 @@
           }
         }
       }
+
+      // Dull amber/ash-gold glow for cleared lines
+      clearGlowRows.forEach(gr => {
+        ctx.fillStyle = `rgba(176, 138, 72, ${Math.max(0, gr.alpha)})`;
+        ctx.fillRect(0, gr.row * cell, w, cell);
+      });
 
       if (S.piece && S.mode !== 'out') {
         let gy = S.piece.y;
