@@ -577,15 +577,23 @@
 
       <div class="row">
         <div class="field">
-          <label for="cpuDifficultySelect">CPUの強さ（不足分3体）</label>
+          <label for="cpuDifficultySelect">CPUの強さ</label>
           <select id="cpuDifficultySelect">
             <option value="easy">弱：亡者</option>
             <option value="normal" selected>中：騎士</option>
             <option value="hard">強：薪の王</option>
           </select>
         </div>
-        <div class="field" style="flex:0 0 130px;">
-          <label for="bonfireIntervalSelect">篝火までの時間</label>
+        <div class="field" style="flex:0 0 96px;">
+          <label for="targetPlayersSelect">対戦人数</label>
+          <select id="targetPlayersSelect">
+            <option value="2">2人</option>
+            <option value="3">3人</option>
+            <option value="4" selected>4人</option>
+          </select>
+        </div>
+        <div class="field" style="flex:0 0 96px;">
+          <label for="bonfireIntervalSelect">篝火間隔</label>
           <select id="bonfireIntervalSelect">
             <option value="30">30秒</option>
             <option value="45">45秒</option>
@@ -709,8 +717,11 @@
           <button class="tbtn" data-act="target" aria-label="標的">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
           </button>
-          <button class="tbtn" data-act="down" aria-label="下" style="grid-column: span 2;">
+          <button class="tbtn" data-act="down" aria-label="下">
             <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <button class="tbtn" data-act="hold" aria-label="ホールド" style="font-size:13px; letter-spacing:0.04em;">
+            HOLD
           </button>
         </div>
         <div class="act-group">
@@ -1146,11 +1157,16 @@
       AudioSys.init();
       const diff = el('cpuDifficultySelect').value || 'normal';
       const preset = CPU_PRESETS[diff] || CPU_PRESETS.normal;
+      const targetCount = Math.max(2, Math.min(4, Number(el('targetPlayersSelect').value) || 4));
       bonfireInterval = Number(el('bonfireIntervalSelect').value) || 60;
       if (Object.keys(players).length === 1) isHost = true;
       if (isHost) {
+        // Remove previous bots so changing target count works cleanly on rematch/restart
+        Object.keys(players).forEach((id) => {
+          if (players[id]?.isBot) delete players[id];
+        });
         let botIdx = 1;
-        while (Object.keys(players).length < 4) {
+        while (Object.keys(players).length < targetCount) {
           const bid = 'bot_' + botIdx;
           players[bid] = {
             id: bid, name: `${preset.label}CPU-${botIdx}`, color: COLORS[botIdx % COLORS.length],
@@ -1697,6 +1713,7 @@
       else if (act === 'rotate') rotatePiece();
       else if (act === 'down') softDrop();
       else if (act === 'drop') hardDrop();
+      else if (act === 'hold') holdPiece();
       else if (act === 'parry') triggerParry();
       else if (act === 'target') cycleTarget();
     }
