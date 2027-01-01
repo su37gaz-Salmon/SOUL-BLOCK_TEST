@@ -1003,6 +1003,42 @@
       }
     }
 
+    function joinRoom(code) {
+      const normalized = (code || '').toUpperCase().trim();
+      if (!normalized) {
+        setLobbyStatus('ルームコードを入力してください');
+        return;
+      }
+      if (typeof Peer === 'undefined') {
+        setLobbyStatus('PeerJS読込失敗（オンライン参加できません）');
+        return;
+      }
+      try {
+        roomId = normalized;
+        isHost = false;
+        if (peer) {
+          try { peer.destroy(); } catch (e) {}
+        }
+        setLobbyStatus('ルームに接続中...');
+        peer = new Peer();
+        peer.on('open', () => {
+          hostConn = peer.connect('soulblock-' + roomId);
+          hostConn.on('open', () => {
+            el('roomCodeLabel').textContent = roomId;
+            el('copyUrlBtn').disabled = false;
+            setLobbyStatus('ルームに参加しました。ホストの開始待ちです。');
+            hostConn.send({ type: 'join', player: players[myId] });
+          });
+          hostConn.on('data', (msg) => handleMessage(msg, 'host'));
+          hostConn.on('close', () => setLobbyStatus('ホストから切断されました'));
+          hostConn.on('error', () => setLobbyStatus('ルーム接続中にエラーが発生しました'));
+        });
+        peer.on('error', () => setLobbyStatus('ルームに接続できませんでした（コードを確認してください）'));
+      } catch (err) {
+        setLobbyStatus('この環境ではオンライン通信が制限されています。そのまま「対戦開始」でCPU対戦できます。');
+      }
+    }
+
     function handleMessage(msg, fromPeer) {
       if (!msg || typeof msg !== 'object') return;
       switch (msg.type) {
