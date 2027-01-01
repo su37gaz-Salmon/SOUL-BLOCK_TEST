@@ -620,12 +620,6 @@
         <div class="howto-item"><strong>霊体侵入</strong><br>脱落後も弱体化で<br>トドメで1回復活</div>
       </div>
 
-      <div class="howto-grid">
-        <div class="howto-item"><strong>篝火強化</strong><br>60秒ごとに一括で<br>5つの能力を強化</div>
-        <div class="howto-item"><strong>パリィ</strong><br>赤い飛来予告に合わせ<br>弾き返し1.5〜2倍</div>
-        <div class="howto-item"><strong>霊体侵入</strong><br>脱落後も弱体化で参戦<br>トドメで1回復活</div>
-      </div>
-
       <div class="status-msg" id="lobbyStatus">そのまま「対戦開始」でCPU3体とソロテストできます</div>
 
       <div class="disclaimer">
@@ -914,6 +908,12 @@
     const selfCanvas = el('selfCanvas'), ctx = selfCanvas.getContext('2d');
     const nextCanvas = el('nextCanvas'), nctx = nextCanvas.getContext('2d');
     const holdCanvas = el('holdCanvas'), hctx = holdCanvas.getContext('2d');
+
+    function showToast(msg) {
+      const t = el('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.add('hidden'), 1800);
     }
@@ -974,79 +974,98 @@
 
     function setupHost() {
       if (typeof Peer === 'undefined') { setLobbyStatus('PeerJS読込失敗（ソロCPU対戦は可能）'); return; }
-      roomId = makeRoomCode(); isHost = true;
-      peer = new Peer('soulblock-' + roomId);
-      peer.on('open', () => {
-        el('roomCodeLabel').textContent = roomId; el('copyUrlBtn').disabled = false;
-        setLobbyStatus('ルーム作成完了。最大4人まで参加できます。');
-      });
-      peer.on('connection', (conn) => {
-        conn.on('open', () => {
-          if (Object.keys(players).length >= 4) { conn.send({ type: 'full' }); conn.close(); return; }
-          guestConns[conn.peer] = conn;
-          conn.send({ type: 'lobby_sync', players });
+      try {
+        roomId = makeRoomCode(); isHost = true;
+        peer = new Peer('soulblock-' + roomId);
+        peer.on('open', () => {
+          el('roomCodeLabel').textContent = roomId; el('copyUrlBtn').disabled = false;
+          setLobbyStatus('ルーム作成完了。最大4人まで参加できます。');
         });
-        conn.on('data', (msg) => {
-          handleMessage(msg, conn.peer);
-          Object.values(guestConns).forEach(c => { if (c.open && c.peer !== conn.peer) c.send(msg); });
+        peer.on('connection', (conn) => {
+          conn.on('open', () => {
+            if (Object.keys(players).length >= 4) { conn.send({ type: 'full' }); conn.close(); return; }
+            guestConns[conn.peer] = conn;
+            conn.send({ type: 'lobby_sync', players });
+          });
+          conn.on('data', (msg) => {
+            handleMessage(msg, conn.peer);
+            Object.values(guestConns).forEach(c => { if (c.open && c.peer !== conn.peer) c.send(msg); });
+          });
+          conn.on('close', () => {
+            delete guestConns[conn.peer]; delete players[conn.peer];
+            renderLobbyPlayers(); broadcast({ type: 'lobby_sync', players });
+          });
         });
-        conn.on('close', () => {
-          delete guestConns[conn.peer]; delete players[conn.peer];
-          renderLobbyPlayers(); broadcast({ type: 'lobby_sync', players });
-        });
-      });
-      peer.on('error', () => setLobbyStatus('通信エラーが発生しました'));
+        peer.on('error', () => setLobbyStatus('通信エラーが発生しました（ソロCPU対戦は可能）'));
+      } catch (err) {
+        roomId = '';
+        setLobbyStatus('この環境ではオンライン通信が制限されています。そのまま「対戦開始」でCPU対戦できます。');
+      }
     }
 
-    function joinRoom(code) {
-      if (!code || typeof Peer === 'undefined') return;
-      roomId = code.toUpperCase().trim(); isHost = false;
-      peer = new Peer();
-      peer.on('open', () => {
-        hostConn = peer.connect('soulblock-' + roomId);
-        hostConn.on('open', () => {
-          el('roomCodeLabel').textContent = roomId; setLobbyStatus('ルームに参加しました');
-          hostConn.send({ type: 'join', player: players[myId] });
-        });
-        hostConn.on('data', (msg) => handleMessage(msg, 'host'));
-        hostConn.on('close', () => setLobbyStatus('ホストから切断されました'));
-      });
-      peer.on('error', () => setLobbyStatus('ルームに接続できませんでした'));
-    }
-
-    function handleMessage(msg) {
+    function handleMessage(msg, fromPeer) {
       if (!msg || typeof msg !== 'object') return;
       switch (msg.type) {
-        case 'full': setLobbyStatus('ルームが満室です'); break;
+        case 'full':
+          setLobbyStatus('ルームが満室です');
+          break;
         case 'join':
+          if (msg.player && msg.player.id) {
+            players[msg.player.id] = msg.player;
+            renderLobbyPlayers();
+            if (isHost) broadcast({ type: 'lobby_sync', players });
+          }
+          break;
+        case 'lobby_sync':
+          if (msg.players) {
+            players = msg.players;
+            renderLobbyPlayers();
+          }
+          break;
+        case 'meta':
+          if (players[msg.id]) {
+            players[msg.id].name = String(msg.name || '').slice(0, 12);
+            players[msg.id].color = msg.color || COLORS[0];
+            renderLobbyPlayers();
+            renderOpponents();
+          }
+          break;
         case 'start':
           if (msg.players) players = msg.players;
           if (msg.bonfireInterval) bonfireInterval = Number(msg.bonfireInterval) || 60;
           startGameInternal();
           break;
-        case 'lobby_sync': if (msg.players) { players = msg.players; renderLobbyPlayers(); } break;
-        case 'meta':
-          if (players[msg.id]) {
-            players[msg.id].name = String(msg.name || '').slice(0, 12);
-            players[msg.id].color = msg.color || COLORS[0];
-            renderLobbyPlayers(); renderOpponents();
-          }
-          break;
-        case 'start': if (msg.players) players = msg.players; startGameInternal(); break;
         case 'state':
           if (players[msg.id] && msg.id !== myId) {
-            Object.assign(players[msg.id], { board: msg.board, rows: msg.rows, hp: msg.hp, maxHp: msg.maxHp, mode: msg.mode });
-            renderOpponents(); checkGameOver();
+            Object.assign(players[msg.id], {
+              board: msg.board, rows: msg.rows, hp: msg.hp, maxHp: msg.maxHp, mode: msg.mode
+            });
+            renderOpponents();
+            checkGameOver();
           }
           break;
-        case 'attack': if (msg.targetId === myId && S.mode === 'alive') receiveAttack(msg.lines, msg.fromId, msg.isSpirit); break;
+        case 'attack':
+          if (msg.targetId === myId && S.mode === 'alive') {
+            receiveAttack(msg.lines, msg.fromId, msg.isSpirit);
+          }
+          break;
         case 'parry_stun':
           if (msg.targetId === myId && S.mode === 'spirit') {
-            S.stunTimer = 8; S.spiritCharge = 0; showToast('パリィされ8秒間行動不能！'); AudioSys.seHit();
+            S.stunTimer = 8;
+            S.spiritCharge = 0;
+            showParryFeedback('弾かれた', true);
+            showToast('パリィされ8秒間行動不能！');
+            AudioSys.seHit();
           }
           break;
-        case 'kill_notify': if (S.mode === 'spirit' && !S.revived && bonfireCount < 2 && msg.killerId === myId) reviveSelf(); break;
-        case 'bonfire': openBonfire(); break;
+        case 'kill_notify':
+          if (S.mode === 'spirit' && !S.revived && bonfireCount < 2 && msg.killerId === myId) {
+            reviveSelf();
+          }
+          break;
+        case 'bonfire':
+          openBonfire();
+          break;
       }
     }
 
@@ -1061,6 +1080,24 @@
 
     el('createRoomBtn').addEventListener('click', () => { AudioSys.init(); setupHost(); });
     el('joinRoomBtn').addEventListener('click', () => { AudioSys.init(); joinRoom(el('roomCodeInput').value); });
+    el('copyUrlBtn').addEventListener('click', () => {
+      if (!roomId) return;
+      const inviteUrl = location.href.split('#')[0] + '#room=' + roomId;
+      const ta = document.createElement('textarea');
+      ta.value = inviteUrl;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('招待URLをコピーしました');
+      } catch (e) {
+        showToast('URL: ' + inviteUrl);
+      } finally {
+        document.body.removeChild(ta);
+      }
+    });
     el('openHowtoBtn').addEventListener('click', () => el('howtoModal').classList.remove('hidden'));
     el('closeHowtoBtn').addEventListener('click', () => el('howtoModal').classList.add('hidden'));
     el('holdBox').addEventListener('click', () => { AudioSys.init(); holdPiece(); });
@@ -1090,6 +1127,11 @@
         broadcast({ type: 'start', players, bonfireInterval }); startGameInternal();
       } else showToast('ホストの開始待ちです');
     });
+
+    function createBoard(rows) { return Array.from({ length: rows }, () => Array(COLS).fill(null)); }
+    function randomPieceType() { return PIECE_KEYS[Math.floor(Math.random() * PIECE_KEYS.length)]; }
+    function refillQueue() { while (S.queue.length < 7) S.queue.push(randomPieceType()); }
+
     function spawnPiece(forcedType = null) {
       if (!forcedType) refillQueue();
       const type = forcedType || S.queue.shift(), shape = SHAPES[type].map(r => [...r]);
@@ -1468,29 +1510,29 @@
     }
 
     function resizeCanvas() {
-      // Render HOLD piece
-      hctx.clearRect(0, 0, holdCanvas.width, holdCanvas.height);
-      el('holdBox').classList.toggle('used', S.holdUsed);
-      if (S.holdType) {
-        const sh = SHAPES[S.holdType];
-        hctx.fillStyle = PIECE_COLORS[S.holdType];
-        const ox = Math.floor((holdCanvas.width - sh[0].length * 14) / 2);
-        const oy = Math.floor((holdCanvas.height - sh.length * 12) / 2);
-        for (let r = 0; r < sh.length; r++) {
-          for (let c = 0; c < sh[r].length; c++) {
-            if (sh[r][c]) hctx.fillRect(ox + c * 14, oy + r * 12, 12, 10);
-          }
-        }
-      }
+      const wrap = el('boardWrap');
+      const availH = Math.max(220, wrap.clientHeight - 4);
+      const availW = Math.max(140, wrap.clientWidth - 4);
+      const cell = Math.max(12, Math.floor(Math.min(availH / S.rows, availW / COLS)));
+      selfCanvas.width = cell * COLS;
+      selfCanvas.height = cell * S.rows;
+    }
+    window.addEventListener('resize', resizeCanvas);
 
-      nctx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
-      const showCount = Math.min(4, 1 + S.stats.int);
-      for (let i = 0; i < showCount; i++) {
-        const type = S.queue[i]; if (!type) continue;
-        const sh = SHAPES[type]; nctx.fillStyle = PIECE_COLORS[type];
-        for (let r = 0; r < sh.length; r++) {
-          for (let c = 0; c < sh[r].length; c++) {
-            if (sh[r][c]) nctx.fillRect(14 + c * 14, 6 + i * 24 + r * 10, 12, 9);
+    function renderSelf() {
+      const w = selfCanvas.width, h = selfCanvas.height, cell = w / COLS;
+      ctx.fillStyle = '#08090c'; ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1;
+      for (let c = 1; c < COLS; c++) { ctx.beginPath(); ctx.moveTo(c * cell, 0); ctx.lineTo(c * cell, h); ctx.stroke(); }
+      for (let r = 1; r < S.rows; r++) { ctx.beginPath(); ctx.moveTo(0, r * cell); ctx.lineTo(w, r * cell); ctx.stroke(); }
+
+      for (let r = 0; r < S.rows; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const val = S.board[r]?.[c];
+          if (val) {
+            ctx.fillStyle = PIECE_COLORS[val] || '#666';
+            ctx.fillRect(c * cell + 1, r * cell + 1, cell - 2, cell - 2);
           }
         }
       }
@@ -1518,6 +1560,22 @@
         }
       }
 
+      // Render HOLD piece
+      hctx.clearRect(0, 0, holdCanvas.width, holdCanvas.height);
+      el('holdBox').classList.toggle('used', S.holdUsed);
+      if (S.holdType) {
+        const sh = SHAPES[S.holdType];
+        hctx.fillStyle = PIECE_COLORS[S.holdType];
+        const ox = Math.floor((holdCanvas.width - sh[0].length * 14) / 2);
+        const oy = Math.floor((holdCanvas.height - sh.length * 12) / 2);
+        for (let r = 0; r < sh.length; r++) {
+          for (let c = 0; c < sh[r].length; c++) {
+            if (sh[r][c]) hctx.fillRect(ox + c * 14, oy + r * 12, 12, 10);
+          }
+        }
+      }
+
+      // Render NEXT queue
       nctx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
       const showCount = Math.min(4, 1 + S.stats.int);
       for (let i = 0; i < showCount; i++) {
@@ -1525,7 +1583,7 @@
         const sh = SHAPES[type]; nctx.fillStyle = PIECE_COLORS[type];
         for (let r = 0; r < sh.length; r++) {
           for (let c = 0; c < sh[r].length; c++) {
-            if (sh[r][c]) nctx.fillRect(14 + c * 14, 8 + i * 26 + r * 11, 12, 10);
+            if (sh[r][c]) nctx.fillRect(14 + c * 14, 6 + i * 24 + r * 10, 12, 9);
           }
         }
       }
