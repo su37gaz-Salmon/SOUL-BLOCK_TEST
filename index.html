@@ -348,7 +348,7 @@
       border-radius: 4px; padding: 1px 5px; color: var(--text); font-size: 10px;
     }
 
-    /* Mobile Touch Pad: Left Move/Drop + Right Parry(top) & Rotate(bottom) */
+    /* Mobile Touch Pad: 1.5x Taller Buttons (64px -> 96px) */
     .touch-pad {
       display: none;
       width: 100%;
@@ -364,19 +364,19 @@
     }
 
     .act-group {
-      flex: 0 0 108px;
+      flex: 0 0 112px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
     .tbtn {
-      height: 64px;
-      border-radius: 14px;
+      height: 96px;
+      border-radius: 16px;
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      font-size: 20px;
+      font-size: 24px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -387,14 +387,14 @@
 
     .tbtn-parry {
       width: 100%;
-      height: 64px;
-      border-radius: 14px;
+      height: 96px;
+      border-radius: 16px;
       background: radial-gradient(circle at 35% 30%, #6e5826, #30250f);
       border: 2px solid var(--gold);
       color: var(--gold);
-      font-size: 14px;
+      font-size: 18px;
       flex-direction: column;
-      gap: 1px;
+      gap: 2px;
     }
     .tbtn-parry.alert {
       border-color: var(--danger);
@@ -409,12 +409,12 @@
 
     .tbtn-rotate {
       width: 100%;
-      height: 64px;
-      border-radius: 14px;
+      height: 96px;
+      border-radius: 16px;
       border: 1px solid #4c5878;
       background: #232a3d;
       color: #fff;
-      font-size: 22px;
+      font-size: 28px;
       flex-direction: column;
       gap: 0;
     }
@@ -624,13 +624,13 @@
           <button class="tbtn" data-act="left" aria-label="左">◀</button>
           <button class="tbtn" data-act="drop" aria-label="即落下">⤓</button>
           <button class="tbtn" data-act="right" aria-label="右">▶</button>
-          <button class="tbtn" data-act="target" aria-label="標的" style="font-size:14px;">標的</button>
+          <button class="tbtn" data-act="target" aria-label="標的" style="font-size:15px;">標的</button>
           <button class="tbtn" data-act="down" aria-label="下" style="grid-column: span 2;">▼</button>
         </div>
         <div class="act-group">
           <button class="tbtn tbtn-parry" data-act="parry" id="touchParryBtn" aria-label="パリィ">
             <span>盾</span>
-            <span style="font-size:10px;">PARRY</span>
+            <span style="font-size:11px;">PARRY</span>
           </button>
           <button class="tbtn tbtn-rotate" data-act="rotate" aria-label="回転">
             <span>↻</span>
